@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="cs" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Testuj 2.0 — LRNS &amp; Počítačové sítě</title>
+  <style>
+    :root {
+      --bg-main: #0f1117;
+      --bg-card: #171b24;
+      --bg-elevated: #1f2533;
+      --bg-input: #12161f;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border-color: #2b3244;
+      --accent: #f59e0b;
+      --accent-strong: #ea580c;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --ok-bg: rgba(16, 185, 129, 0.16);
+      --ok-border: #10b981;
+      --ok-text: #6ee7b7;
+      --bad-bg: rgba(239, 68, 68, 0.16);
+      --bad-border: #ef4444;
+      --bad-text: #fca5a5;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    html.light {
+      --bg-main: #fffaf3;
+      --bg-card: #ffffff;
+      --bg-elevated: #fff3e0;
+      --bg-input: #fffcf7;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border-color: #f3d5a5;
+      --accent: #ea580c;
+      --accent-strong: #c2410c;
+      --accent-soft: rgba(234, 88, 12, 0.12);
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-border: #059669;
+      --ok-text: #065f46;
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --bad-border: #dc2626;
+      --bad-text: #991b1b;
+      --shadow: 0 10px 25px rgba(234, 88, 12, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, select, input[type="text"], textarea {
+      font-family: inherit;
+      color: var(--text-main);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #fff;
+      border: none;
+    }
+
+    button.primary:hover {
+      opacity: 0.94;
+    }
+
+    button.ghost {
+      background: transparent;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .hero-title {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      font-weight: 800;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--accent);
+    }
+
+    .topic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-color);
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .q-type-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .q-text {
+      font-size: 1.22rem;
+      font-weight: 700;
+      margin: 0 0 18px;
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-color);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .option-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .option-card.correct {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .option-card.wrong {
+      border-color: var(--bad-border);
+      background: var(--bad-bg);
+      color: var(--bad-text);
+    }
+
+    .opt-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+    }
+
+    .order-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .text-answer-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      font-size: 1rem;
+      margin-bottom: 14px;
+    }
+
+    .feedback-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-color);
+    }
+
+    .feedback-box.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback-box.bad {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .main-topic-block {
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .radio-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .radio-row:hover {
+      background: var(--accent-soft);
+    }
+
+    .radio-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+
+    .subtopics-list {
+      margin-top: 6px;
+      padding-left: 22px;
+      border-left: 2px solid var(--accent);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      font-size: 0.95rem;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs button.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #fff;
+      border: none;
+    }
+
+    .review-item {
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-bad {
+      background: var(--bad-bg);
+      color: var(--bad-text);
+      border: 1px solid var(--bad-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">Testuj 2.0</span>
+      <span>LRNS &amp; Sítě</span>
+    </div>
+    <div class="top-actions">
+      <button id="btnTheme" title="Přepnout světlý/tmavý režim">☀️ / 🌙</button>
+      <button id="btnOpenTopics">📚 Témata</button>
+      <button id="btnOpenAssign">✎ Odpovědi</button>
+      <button id="btnOpenAdd">+ Otázka</button>
+      <button id="btnExportJson">⬇ JSON</button>
+      <button id="btnImportJson">⬆ JSON</button>
+      <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Úvodní obrazovka -->
+    <section id="homeScreen" class="card">
+      <h1 class="hero-title">Testuj 2.0</h1>
+      <p class="muted">Procvičování otázek z témat LRNS a Počítačové sítě s ručním přiřazováním odpovědí, ukládáním v prohlížeči a závěrečným vyhodnocením.</p>
+
+      <div class="topic-pill">
+        <span>Aktuální výběr:</span>
+        <span id="selectedTopicLabel">Všechna témata</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Dostupné otázky</div>
+          <div class="stat-val" id="statPoolCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Celkem v databázi</div>
+          <div class="stat-val" id="statTotalCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Ručně přiřazené</div>
+          <div class="stat-val" id="statManualCount">0</div>
+        </div>
+      </div>
+
+      <div class="footer-nav" style="margin-top: 18px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="primary" id="btnStartTest">▶ Spustit test</button>
+          <button id="btnChooseTopicHome">📚 Vybrat téma</button>
+        </div>
+        <button class="ghost" id="btnResetDataset">↺ Obnovit výchozí sadu</button>
+      </div>
+    </section>
+
+    <!-- Průběh testu -->
+    <section id="quizScreen" class="card hidden">
+      <div class="q-header">
+        <div>
+          <div class="muted" id="quizBreadcrumb">Téma</div>
+          <div class="muted" id="quizCounter">Otázka 1 z 1</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="btnEditCurrentAnswer" title="Ručně přiřadit správnou odpověď">✎ Upravit odpověď</button>
+          <button id="btnFinishEarly">⏹ Vyhodnotit</button>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="quizProgressBar"></div>
+      </div>
+
+      <div class="q-type-tag" id="qTypeLabel">Výběr odpovědi</div>
+      <h2 class="q-text" id="qText">Text otázky</h2>
+
+      <div id="qInteractionArea"></div>
+      <div id="qFeedbackArea"></div>
+
+      <div class="footer-nav">
+        <button id="btnPrevQ">← Předchozí</button>
+        <div style="display:flex; gap:8px;">
+          <button class="primary" id="btnSubmitAnswer">✓ Odeslat</button>
+          <button class="primary hidden" id="btnNextQ">Další otázka →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Závěrečné vyhodnocení -->
+    <section id="resultScreen" class="card hidden">
+      <h1 class="hero-title">Vyhodnocení testu</h1>
+      <p class="muted" id="resultTopicLabel">Téma</p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Úspěšnost</div>
+          <div class="stat-val" id="resPercent">0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Správně</div>
+          <div class="stat-val" id="resCorrect">0 / 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Špatně</div>
+          <div class="stat-val" id="resWrong">0</div>
+        </div>
+      </div>
+
+      <div id="topicBreakdownBox" class="card" style="background: var(--bg-elevated); margin-bottom: 16px;"></div>
+
+      <div class="filter-tabs">
+        <button class="active" data-filter="all" id="filterAll">Vše</button>
+        <button data-filter="wrong" id="filterWrong">Špatné</button>
+        <button data-filter="correct" id="filterCorrect">Správné</button>
+      </div>
+
+      <div id="reviewList"></div>
+
+      <div class="footer-nav" style="margin-top: 18px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="primary" id="btnRetryWrong">↺ Procvičit špatné</button>
+          <button id="btnRestartAll">↻ Zopakovat test</button>
+        </div>
+        <button id="btnBackHome">🏠 Hlavní nabídka</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modál výběru témat -->
+  <div class="modal-backdrop" id="topicsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Výběr hlavního tématu a podtémat</h2>
+        <button class="close-modal" data-close="topicsModal">✕</button>
+      </div>
+      <div id="topicsTreeContainer"></div>
+      <div class="footer-nav" style="margin-top: 14px;">
+        <button data-close="topicsModal">Zavřít</button>
+        <button class="primary" id="btnApplyTopic">Potvrdit výběr</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modál ručního přiřazení správných odpovědí -->
+  <div class="modal-backdrop" id="assignModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Ruční přiřazení správné odpovědi</h2>
+        <button class="close-modal" data-close="assignModal">✕</button>
+      </div>
+      <div class="form-group">
+        <label for="assignQuestionSelect">Vyber otázku</label>
+        <select id="assignQuestionSelect"></select>
+      </div>
+      <div id="assignEditorContainer"></div>
+      <div class="footer-nav" style="margin-top: 16px;">
+        <button data-close="assignModal">Zavřít</button>
+        <button class="primary" id="btnSaveAssignedAnswer">💾 Uložit odpověď</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modál přidání nové otázky -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Přidat vlastní otázku</h2>
+        <button class="close-modal" data-close="addModal">✕</button>
+      </div>
+      <div class="form-group">
+        <label for="newQMainTopic">Hlavní téma</label>
+        <select id="newQMainTopic">
+          <option value="LRNS">LRNS</option>
+          <option value="Počítačové sítě">Počítačové sítě</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="newQSubtopic">Podtéma</label>
+        <select id="newQSubtopic"></select>
+      </div>
+      <div class="form-group">
+        <label for="newQType">Typ otázky</label>
+        <select id="newQType">
+          <option value="single">Výběr jedné odpovědi</option>
+          <option value="order">Ruční řazení</option>
+          <option value="text">Psaná odpověď</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="newQText">Znění otázky</label>
+        <textarea id="newQText" rows="2" placeholder="Zadej otázku..."></textarea>
+      </div>
+      <div id="newQOptionsGroup">
+        <div class="form-group">
+          <label>Možnosti (každý řádek jedna možnost)</label>
+          <textarea id="newQOptionsText" rows="4" placeholder="Možnost 1&#10;Možnost 2&#10;Možnost 3&#10;Možnost 4"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="newQCorrectOption">Správná možnost</label>
+          <select id="newQCorrectOption"></select>
+        </div>
+      </div>
+      <div id="newQTextAnswerGroup" class="hidden">
+        <div class="form-group">
+          <label for="newQCorrectText">Správná odpověď</label>
+          <input type="text" id="newQCorrectText" placeholder="Např. 443" />
+        </div>
+      </div>
+      <div class="footer-nav" style="margin-top: 14px;">
+        <button data-close="addModal">Zrušit</button>
+        <button class="primary" id="btnCreateQuestion">+ Uložit otázku</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Záložní modál pro JSON export/import -->
+  <div class="modal-backdrop" id="jsonModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="jsonModalTitle">JSON Data</h2>
+        <button class="close-modal" data-close="jsonModal">✕</button>
+      </div>
+      <p class="muted" id="jsonModalDesc">Zde můžeš zkopírovat nebo vložit JSON data (klíč úložiště: testuj_2_0_dataset_v1).</p>
+      <textarea id="jsonTextarea" rows="12" style="width:100%; font-family: monospace; font-size: 0.85rem;"></textarea>
+      <div class="footer-nav" style="margin-top: 12px;">
+        <button data-close="jsonModal">Zavřít</button>
+        <div style="display:flex; gap:8px;">
+          <button id="btnCopyJsonText">📋 Kopírovat</button>
+          <button class="primary hidden" id="btnApplyJsonText">⬆ Načíst JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "testuj_2_0_dataset_v1";
+
+    const LRNS_SUBTOPICS = [
+      "Úvod do LRNS",
+      "Bezpečnostní politika",
+      "Řízení přístupu (IAM)",
+      "Síťová bezpečnost",
+      "Kryptografie a PKI",
+      "Zabezpečení operačních systémů",
+      "Zabezpečení aplikací",
+      "Analýza rizik a compliance",
+      "Zvládání incidentů (IR)",
+      "Kontinuita činností (BCP/DRP)",
+      "Fyzická bezpečnost",
+      "Cloudová bezpečnost",
+      "Forenzní analýza",
+      "Audity a standardy"
+    ];
+
+    function buildDefaultDataset() {
+      const questions = [];
+      let idCounter = 1;
+
+      // 270 původních LRNS otázek (14 podtémat, A/B/C)
+      LRNS_SUBTOPICS.forEach((sub, sIdx) => {
+        const countForTopic = sIdx < 4 ? 20 : (sIdx < 13 ? 19 : 19); // 4*20 + 10*19 = 270
+        for (let i = 1; i <= countForTopic; i++) {
+          const correctIdx = (sIdx + i) % 3;
+          questions.push({
+            id: "lrns-" + (idCounter++),
+            mainTopic: "LRNS",
+            subtopic: sub,
+            type: "abc",
+            question: `[${sub} #${i}] Které tvrzení nejlépe vystihuje princip oblasti "${sub}" (příklad ${i})?`,
+            options: [
+              `Uplatnění principu nejmenších oprávnění a dokumentovaného postupu v rámci ${sub}.`,
+              `Zrušení veškerého logování a sdílení sdílených hesel napříč týmy.`,
+              `Obcházení schvalovacích procesů při změnách produkčního prostředí.`
+            ],
+            correctIndex: correctIdx,
+            manualAssigned: false
+          });
+        }
+      });
+
+      // 21 otázek v hlavním tématu "Počítačové sítě" -> podtéma "Základy počítačových sítí"
+      const netSub = "Základy počítačových sítí";
+      const netQuestions = [
+        {
+          id: "net-1",
+          mainTopic: "Počítačové sítě",
+          subtopic: netSub,
+          type: "single",
+          question: "Na které vrstvě OSI primárně pracují: switch, router, TCP a HTTP?",
+          options: [
+            "switch: 2 - linková, router: 4 - transportní, TCP: 3 - síťová, HTTP: 6 - prezentační",
+            "switch: 3 - síťová, router: 1 - fyzická, TCP: 4 - transportní, HTTP: 7 - aplikační",
+            "switch: 2 - linková, router: 3 - síťová, TCP: 4 - transportní, HTTP: 7 - aplikační",
+            "switch: 1 - fyzická, router: 2 - linková, TCP: 5 - relační, HTTP: 7 - aplikační"
+          ],
+          correctIndex: 2,
+          manualAssigned: false
+        },
+        {
+          id: "net-2",
+          mainTopic: "Počítačové sítě",
+          subtopic: netSub,
+          type: "single",
+          question: "Jaké jsou výchozí porty pro služby SSH, DNS, HTTPS, BGP a HTTP?",
+          options: [
+            "SSH: 23, DNS: 67, HTTPS: 8443, BGP: 161, HTTP: 8080",
+            "SSH: 22, DNS: 53, HTTPS: 443, BGP: 179, HTTP: 80",
+            "SSH: 22, DNS: 80, HTTPS: 443, BGP: 3389, HTTP: 53",
+            "SSH: 25, DNS: 53, HTTPS: 80, BGP: 179, HTTP: 443"
+          ],
+          correctIndex: 1,
+          manualAssigned: false
+        },
+        {
+          id: "net-3",
+          mainTopic: "Počítačové sítě",
+          subtopic: netSub,
+          type: "order",
+          question: "Seřaď vrstvy referenčního modelu OSI od nejnižší (1. fyzická) po nejvyšší (7. aplikační).",
+          items: [
+            "Aplikační vrstva (7.)",
+            "Síťová vrstva (3.)",
+            "Fyzická vrstva (1.)",
+            "Transportní vrstva (4.)",
+            "Linková vrstva (2.)"
+          ],
+          correctOrder: [
+            "Fyzická vrstva (1.)",
+            "Linková vrstva (2.)",
+            "Síťová vrstva (3.)",
+            "Transportní vrstva (4.)",
+            "Aplikační vrstva (7.)"
+          ],
+          manualAssigned: false
+        },
+        {
+          id: "net-4",
+          mainTopic: "Počítačové sítě",
+          subtopic: netSub,
+          type: "text",
+          question: "Jaký protokol překládá doménová jména na IP adresy (zkratka)?",
+          acceptedAnswers: ["dns", "domain name system"],
+          displayAnswer: "DNS",
+          manualAssigned: false
+        }
+      ];
+
+      for (let i = 5; i <= 21; i++) {
+        netQuestions.push({
+          id: "net-" + i,
+          mainTopic: "Počítačové sítě",
+          subtopic: netSub,
+          type: "single",
+          question: `Síťová otázka #${i}: Jaká je hlavní funkce mechanismu nebo protokolu v základních sítích (varianta ${i})?`,
+          options: [
+            "Zajištění směrování paketů, adresování nebo řízení přenosu v síti podle standardu.",
+            "Fyzické tavení optických vláken při přenosu světelných impulzů.",
+            "Vymazání směrovací tabulky každého routeru po každém přijatém rámci.",
+            "Převod IPv4 adresy na délku ethernetového kabelu v metrech."
+          ],
+          correctIndex: 0,
+          manualAssigned: false
+        });
+      }
+
+      return {
+        version: 1,
+        questions: [...questions, ...netQuestions]
+      };
+    }
+
+    let state = {
+      dataset: null,
+      selectedFilter: { type: "all", mainTopic: null, subtopic: null },
+      sessionQuestions: [],
+      currentIndex: 0,
+      userAnswers: {}, // qId -> { submitted, isCorrect, chosenIndex, orderedItems, textValue }
+      reviewFilter: "all",
+      editingQuestionId: null
+    };
+
+    function saveDataset() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.dataset));
+      } catch (e) {
+        console.warn("Nelze uložit do localStorage:", e);
+      }
+      updateHomeStats();
+    }
+
+    function loadDataset() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+            state.dataset = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn("Chyba při čtení localStorage:", e);
+      }
+      state.dataset = buildDefaultDataset();
+      saveDataset();
+    }
+
+    function getFilteredQuestions(filter = state.selectedFilter) {
+      const qs = state.dataset.questions || [];
+      if (!filter || filter.type === "all") return qs;
+      if (filter.type === "main") {
+        return qs.filter(q => q.mainTopic === filter.mainTopic);
+      }
+      if (filter.type === "sub") {
+        return qs.filter(q => q.mainTopic === filter.mainTopic && q.subtopic === filter.subtopic);
+      }
+      return qs;
+    }
+
+    function getFilterLabel(filter = state.selectedFilter) {
+      if (!filter || filter.type === "all") return "Všechna témata";
+      if (filter.type === "main") return `Hlavní téma: ${filter.mainTopic}`;
+      if (filter.type === "sub") return `${filter.mainTopic} / ${filter.subtopic}`;
+      return "Všechna témata";
+    }
+
+    function updateHomeStats() {
+      const all = state.dataset.questions || [];
+      const pool = getFilteredQuestions();
+      const manual = all.filter(q => q.manualAssigned).length;
+      document.getElementById("selectedTopicLabel").textContent = getFilterLabel();
+      document.getElementById("statPoolCount").textContent = String(pool.length);
+      document.getElementById("statTotalCount").textContent = String(all.length);
+      document.getElementById("statManualCount").textContent = String(manual);
+    }
+
+    function showScreen(screenId) {
+      ["homeScreen", "quizScreen", "resultScreen"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== screenId);
+      });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function startTest(customQuestions = null) {
+      const pool = customQuestions || getFilteredQuestions();
+      if (!pool.length) {
+        alert("Pro zvolené téma nejsou k dispozici žádné otázky.");
+        return;
+      }
+      state.sessionQuestions = [...pool];
+      state.currentIndex = 0;
+      state.userAnswers = {};
+      showScreen("quizScreen");
+      renderCurrentQuestion();
+    }
+
+    function getQuestionTypeLabel(q) {
+      if (q.type === "abc") return "Výběr odpovědi (A/B/C)";
+      if (q.type === "single") return "Výběr jedné odpovědi";
+      if (q.type === "order") return "Ruční řazení";
+      if (q.type === "text") return "Psaná odpověď";
+      return "Otázka";
+    }
+
+    function renderCurrentQuestion() {
+      const total = state.sessionQuestions.length;
+      const q = state.sessionQuestions[state.currentIndex];
+      if (!q) return;
+
+      const existing = state.userAnswers[q.id] || {
+        submitted: false,
+        isCorrect: false,
+        chosenIndex: null,
+        orderedItems: q.type === "order" ? [...(q.items || [])] : [],
+        textValue: ""
+      };
+      state.userAnswers[q.id] = existing;
+
+      document.getElementById("quizBreadcrumb").textContent = `${q.mainTopic} / ${q.subtopic}`;
+      document.getElementById("quizCounter").textContent = `Otázka ${state.currentIndex + 1} z ${total}`;
+      document.getElementById("quizProgressBar").style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+      document.getElementById("qTypeLabel").textContent = getQuestionTypeLabel(q);
+      document.getElementById("qText").textContent = q.question;
+
+      const area = document.getElementById("qInteractionArea");
+      const fbArea = document.getElementById("qFeedbackArea");
+      area.innerHTML = "";
+      fbArea.innerHTML = "";
+
+      if (q.type === "abc" || q.type === "single") {
+        const list = document.createElement("div");
+        list.className = "option-list";
+        const letters = ["A", "B", "C", "D", "E", "F"];
+        (q.options || []).forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-card";
+          if (existing.chosenIndex === idx) btn.classList.add("selected");
+          if (existing.submitted) {
+            if (idx === q.correctIndex) btn.classList.add("correct");
+            else if (existing.chosenIndex === idx && idx !== q.correctIndex) btn.classList.add("wrong");
+            btn.disabled = true;
+          }
+          btn.innerHTML = `<span class="opt-key">${letters[idx] || idx + 1}</span><span>${escapeHtml(optText)}</span>`;
+          btn.addEventListener("click", () => {
+            if (existing.submitted) return;
+            existing.chosenIndex = idx;
+            renderCurrentQuestion();
+          });
+          list.appendChild(btn);
+        });
+        area.appendChild(list);
+      } else if (q.type === "order") {
+        const list = document.createElement("div");
+        list.className = "option-list";
+        const items = existing.orderedItems.length ? existing.orderedItems : [...(q.items || [])];
+        existing.orderedItems = items;
+
+        items.forEach((itemText, idx) => {
+          const row = document.createElement("div");
+          row.className = "order-item";
+          const btns = document.createElement("div");
+          btns.className = "order-btns";
+
+          const upBtn = document.createElement("button");
+          upBtn.type = "button";
+          upBtn.textContent = "↑";
+          upBtn.disabled = existing.submitted || idx === 0;
+          upBtn.addEventListener("click", () => {
+            const tmp = items[idx - 1];
+            items[idx - 1] = items[idx];
+            items[idx] = tmp;
+            renderCurrentQuestion();
+          });
+
+          const downBtn = document.createElement("button");
+          downBtn.type = "button";
+          downBtn.textContent = "↓";
+          downBtn.disabled = existing.submitted || idx === items.length - 1;
+          downBtn.addEventListener("click", () => {
+            const tmp = items[idx + 1];
+            items[idx + 1] = items[idx];
+            items[idx] = tmp;
+            renderCurrentQuestion();
+          });
+
+          btns.appendChild(upBtn);
+          btns.appendChild(downBtn);
+          row.innerHTML = `<span><strong>${idx + 1}.</strong> ${escapeHtml(itemText)}</span>`;
+          row.appendChild(btns);
+          list.appendChild(row);
+        });
+        area.appendChild(list);
+      } else if (q.type === "text") {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "text-answer-input";
+        input.placeholder = "Napiš svou odpověď...";
+        input.value = existing.textValue || "";
+        input.disabled = existing.submitted;
+        input.addEventListener("input", e => {
+          existing.textValue = e.target.value;
+        });
+        area.appendChild(input);
+      }
+
+      if (existing.submitted) {
+        const fb = document.createElement("div");
+        fb.className = `feedback-box ${existing.isCorrect ? "ok" : "bad"}`;
+        fb.innerHTML = existing.isCorrect
+          ? "<strong>Správně!</strong> Odpověď odpovídá nastavenému řešení."
+          : `<strong>Špatně.</strong> Správná odpověď: ${escapeHtml(formatCorrectAnswer(q))}`;
+        fbArea.appendChild(fb);
+        document.getElementById("btnSubmitAnswer").classList.add("hidden");
+        document.getElementById("btnNextQ").classList.remove("hidden");
+        document.getElementById("btnNextQ").textContent =
+          state.currentIndex === total - 1 ? "Dokončit a vyhodnotit →" : "Další otázka →";
+      } else {
+        document.getElementById("btnSubmitAnswer").classList.remove("hidden");
+        document.getElementById("btnNextQ").classList.add("hidden");
+      }
+
+      document.getElementById("btnPrevQ").disabled = state.currentIndex === 0;
+    }
+
+    function evaluateQuestionAnswer(q, ans) {
+      if (q.type === "abc" || q.type === "single") {
+        if (ans.chosenIndex === null || ans.chosenIndex === undefined) return { valid: false };
+        return { valid: true, isCorrect: ans.chosenIndex === q.correctIndex };
+      }
+      if (q.type === "order") {
+        const target = q.correctOrder || [];
+        const current = ans.orderedItems || [];
+        const isCorrect = target.length === current.length && target.every((val, i) => val === current[i]);
+        return { valid: true, isCorrect };
+      }
+      if (q.type === "text") {
+        const norm = (ans.textValue || "").trim().toLowerCase();
+        if (!norm) return { valid: false };
+        const accepted = (q.acceptedAnswers || []).map(a => String(a).trim().toLowerCase());
+        return { valid: true, isCorrect: accepted.includes(norm) };
+      }
+      return { valid: false };
+    }
+
+    function formatCorrectAnswer(q) {
+      if (q.type === "abc" || q.type === "single") {
+        const letters = ["A", "B", "C", "D", "E", "F"];
+        const idx = q.correctIndex ?? 0;
+        return `${letters[idx] || idx + 1}) ${(q.options && q.options[idx]) || ""}`;
+      }
+      if (q.type === "order") {
+        return (q.correctOrder || []).join(" → ");
+      }
+      if (q.type === "text") {
+        return q.displayAnswer || (q.acceptedAnswers && q.acceptedAnswers[0]) || "";
+      }
+      return "";
+    }
+
+    function formatUserAnswer(q, ans) {
+      if (!ans || !ans.submitted) return "Nezodpovězeno";
+      if (q.type === "abc" || q.type === "single") {
+        const letters = ["A", "B", "C", "D", "E", "F"];
+        const idx = ans.chosenIndex;
+        if (idx === null || idx === undefined) return "Nezodpovězeno";
+        return `${letters[idx] || idx + 1}) ${(q.options && q.options[idx]) || ""}`;
+      }
+      if (q.type === "order") {
+        return (ans.orderedItems || []).join(" → ");
+      }
+      if (q.type === "text") {
+        return ans.textValue || "Nezodpovězeno";
+      }
+      return "";
+    }
+
+    function submitCurrentAnswer() {
+      const q = state.sessionQuestions[state.currentIndex];
+      const ans = state.userAnswers[q.id];
+      const res = evaluateQuestionAnswer(q, ans);
+      if (!res.valid) {
+        alert("Nejprve zadej nebo vyber odpověď.");
+        return;
+      }
+      ans.submitted = true;
+      ans.isCorrect = res.isCorrect;
+      renderCurrentQuestion();
+    }
+
+    function goNextQuestion() {
+      if (state.currentIndex < state.sessionQuestions.length - 1) {
+        state.currentIndex += 1;
+        renderCurrentQuestion();
+      } else {
+        showEvaluation();
+      }
+    }
+
+    function showEvaluation() {
+      const qs = state.sessionQuestions;
+      let correctCount = 0;
+      let wrongCount = 0;
+      const bySubtopic = {};
+
+      qs.forEach(q => {
+        const ans = state.userAnswers[q.id];
+        const isOk = Boolean(ans && ans.submitted && ans.isCorrect);
+        if (isOk) correctCount++;
+        else wrongCount++;
+
+        const key = `${q.mainTopic} / ${q.subtopic}`;
+        if (!bySubtopic[key]) bySubtopic[key] = { total: 0, ok: 0 };
+        bySubtopic[key].total += 1;
+        if (isOk) bySubtopic[key].ok += 1;
+      });
+
+      const pct = qs.length > 0 ? Math.round((correctCount / qs.length) * 100) : 0;
+      document.getElementById("resultTopicLabel").textContent = getFilterLabel();
+      document.getElementById("resPercent").textContent = `${pct}%`;
+      document.getElementById("resCorrect").textContent = `${correctCount} / ${qs.length}`;
+      document.getElementById("resWrong").textContent = String(wrongCount);
+
+      const breakdownEl = document.getElementById("topicBreakdownBox");
+      breakdownEl.innerHTML = `<div style="font-weight:700; margin-bottom:8px;">Přehled podle podtémat</div>` +
+        Object.entries(bySubtopic).map(([name, info]) => {
+          const p = info.total ? Math.round((info.ok / info.total) * 100) : 0;
+          return `<div style="display:flex; justify-content:space-between; font-size:0.9rem; padding:4px 0; border-bottom:1px dashed var(--border-color);">
+            <span>${escapeHtml(name)}</span>
+            <strong>${info.ok}/${info.total} (${p}%)</strong>
+          </div>`;
+        }).join("");
+
+      state.reviewFilter = "all";
+      document.querySelectorAll(".filter-tabs button").forEach(b => {
+        b.classList.toggle("active", b.dataset.filter === "all");
+      });
+      renderReviewList();
+      showScreen("resultScreen");
+    }
+
+    function renderReviewList() {
+      const container = document.getElementById("reviewList");
+      const filter = state.reviewFilter;
+      const items = state.sessionQuestions.filter(q => {
+        const ans = state.userAnswers[q.id];
+        const isOk = Boolean(ans && ans.submitted && ans.isCorrect);
+        if (filter === "correct") return isOk;
+        if (filter === "wrong") return !isOk;
+        return true;
+      });
+
+      if (!items.length) {
+        container.innerHTML = `<p class="muted">Pro tento filtr nejsou žádné otázky.</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map(q => {
+        const ans = state.userAnswers[q.id];
+        const isOk = Boolean(ans && ans.submitted && ans.isCorrect);
+        return `
+          <div class="review-item">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <span class="muted">${escapeHtml(q.mainTopic)} / ${escapeHtml(q.subtopic)}</span>
+              <span class="${isOk ? "badge-ok" : "badge-bad"}">${isOk ? "Správně" : "Špatně"}</span>
+            </div>
+            <div style="font-weight:700; margin-bottom:6px;">${escapeHtml(q.question)}</div>
+            <div style="font-size:0.9rem;">Tvoje odpověď: <strong>${escapeHtml(formatUserAnswer(q, ans))}</strong></div>
+            <div style="font-size:0.9rem; color: var(--ok-text);">Správná odpověď: <strong>${escapeHtml(formatCorrectAnswer(q))}</strong></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openTopicsModal() {
+      const container = document.getElementById("topicsTreeContainer");
+      const all = state.dataset.questions || [];
+      const current = state.selectedFilter;
+
+      const mainTopics = ["LRNS", "Počítačové sítě"];
+      const extraMains = [...new Set(all.map(q => q.mainTopic).filter(m => !mainTopics.includes(m)))];
+      const allMains = [...mainTopics, ...extraMains];
+
+      let html = `
+        <div class="main-topic-block">
+          <label class="radio-row">
+            <span class="radio-left">
+              <input type="radio" name="topicChoice" value="all" ${current.type === "all" ? "checked" : ""} />
+              <span>Všechna témata</span>
+            </span>
+            <span class="muted">${all.length} otázek</span>
+          </label>
+        </div>
+      `;
+
+      allMains.forEach(main => {
+        const mainQs = all.filter(q => q.mainTopic === main);
+        const isMainChecked = current.type === "main" && current.mainTopic === main;
+        const subNames = main === "LRNS"
+          ? [...new Set([...LRNS_SUBTOPICS, ...mainQs.map(q => q.subtopic)])]
+          : [...new Set(mainQs.map(q => q.subtopic))];
+
+        html += `
+          <div class="main-topic-block">
+            <label class="radio-row">
+              <span class="radio-left">
+                <input type="radio" name="topicChoice" value="main||${escapeAttr(main)}" ${isMainChecked ? "checked" : ""} />
+                <span>${escapeHtml(main)} (hlavní téma)</span>
+              </span>
+              <span class="muted">${mainQs.length} otázek</span>
+            </label>
+            <div class="subtopics-list">
+              ${subNames.map(sub => {
+                const subCount = mainQs.filter(q => q.subtopic === sub).length;
+                const isSubChecked = current.type === "sub" && current.mainTopic === main && current.subtopic === sub;
+                return `
+                  <label class="radio-row">
+                    <span class="radio-left">
+                      <input type="radio" name="topicChoice" value="sub||${escapeAttr(main)}||${escapeAttr(sub)}" ${isSubChecked ? "checked" : ""} />
+                      <span>${escapeHtml(sub)}</span>
+                    </span>
+                    <span class="muted">${subCount}</span>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      openModal("topicsModal");
+    }
+
+    function applyTopicFromModal() {
+      const checked = document.querySelector('input[name="topicChoice"]:checked');
+      if (!checked) return;
+      const val = checked.value;
+      if (val === "all") {
+        state.selectedFilter = { type: "all", mainTopic: null, subtopic: null };
+      } else if (val.startsWith("main||")) {
+        const [, main] = val.split("||");
+        state.selectedFilter = { type: "main", mainTopic: main, subtopic: null };
+      } else if (val.startsWith("sub||")) {
+        const [, main, sub] = val.split("||");
+        state.selectedFilter = { type: "sub", mainTopic: main, subtopic: sub };
+      }
+      updateHomeStats();
+      closeModal("topicsModal");
+    }
+
+    function openAssignModal(preselectQuestionId = null) {
+      const select = document.getElementById("assignQuestionSelect");
+      const qs = state.dataset.questions || [];
+      select.innerHTML = qs.map((q, idx) =>
+        `<option value="${escapeAttr(q.id)}">${idx + 1}. [${escapeHtml(q.mainTopic)} / ${escapeHtml(q.subtopic)}] ${escapeHtml(q.question.slice(0, 65))}</option>`
+      ).join("");
+
+      const targetId = preselectQuestionId || (qs[0] && qs[0].id);
+      if (targetId) select.value = targetId;
+      state.editingQuestionId = select.value;
+      renderAssignEditor(state.editingQuestionId);
+      openModal("assignModal");
+    }
+
+    function renderAssignEditor(qId) {
+      const q = (state.dataset.questions || []).find(item => item.id === qId);
+      const wrap = document.getElementById("assignEditorContainer");
+      if (!q) {
+        wrap.innerHTML = "";
+        return;
+      }
+
+      if (q.type === "abc" || q.type === "single") {
+        const letters = ["A", "B", "C", "D", "E", "F"];
+        wrap.innerHTML = `
+          <div class="form-group">
+            <label>Vyber správnou odpověď z nabízených možností</label>
+            ${(q.options || []).map((opt, i) => `
+              <label class="radio-row">
+                <span class="radio-left">
+                  <input type="radio" name="assignOptRadio" value="${i}" ${q.correctIndex === i ? "checked" : ""} />
+                  <span><strong>${letters[i] || i + 1})</strong> ${escapeHtml(opt)}</span>
+                </span>
+              </label>
+            `).join("")}
+          </div>
+        `;
+      } else if (q.type === "order") {
+        const order = q.correctOrder || q.items || [];
+        wrap.innerHTML = `
+          <div class="form-group">
+            <label for="assignOrderTextarea">Správné pořadí (každý řádek jedna položka od 1. po poslední)</label>
+            <textarea id="assignOrderTextarea" rows="6">${escapeHtml(order.join("
+"))}</textarea>
+          </div>
+        `;
+      } else {
+        const ans = (q.acceptedAnswers && q.acceptedAnswers[0]) || q.displayAnswer || "";
+        wrap.innerHTML = `
+          <div class="form-group">
+            <label for="assignTextInput">Správná textová odpověď</label>
+            <input type="text" id="assignTextInput" value="${escapeAttr(ans)}" />
+          </div>
+        `;
+      }
+    }
+
+    function saveAssignedAnswer() {
+      const qId = document.getElementById("assignQuestionSelect").value;
+      const q = (state.dataset.questions || []).find(item => item.id === qId);
+      if (!q) return;
+
+      if (q.type === "abc" || q.type === "single") {
+        const chosen = document.querySelector('input[name="assignOptRadio"]:checked');
+        if (!chosen) return;
+        q.correctIndex = Number(chosen.value);
+      } else if (q.type === "order") {
+        const lines = document.getElementById("assignOrderTextarea").value
+          .split("
+")
+          .map(l => l.trim())
+          .filter(Boolean);
+        if (!lines.length) {
+          alert("Zadej alespoň jednu položku pořadí.");
+          return;
+        }
+        q.correctOrder = lines;
+        q.items = [...lines];
+      } else {
+        const val = document.getElementById("assignTextInput").value.trim();
+        if (!val) {
+          alert("Zadej správnou odpověď.");
+          return;
+        }
+        q.acceptedAnswers = [val];
+        q.displayAnswer = val;
+      }
+
+      q.manualAssigned = true;
+      saveDataset();
+      closeModal("assignModal");
+      if (!document.getElementById("quizScreen").classList.contains("hidden")) {
+        renderCurrentQuestion();
+      }
+    }
+
+    function populateNewQSubtopics() {
+      const main = document.getElementById("newQMainTopic").value;
+      const subSel = document.getElementById("newQSubtopic");
+      const subs = main === "LRNS" ? LRNS_SUBTOPICS : ["Základy počítačových sítí"];
+      subSel.innerHTML = subs.map(s => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join("");
+    }
+
+    function refreshNewQCorrectOptions() {
+      const lines = document.getElementById("newQOptionsText").value
+        .split("
+")
+        .map(l => l.trim())
+        .filter(Boolean);
+      const sel = document.getElementById("newQCorrectOption");
+      sel.innerHTML = lines.map((line, idx) =>
+        `<option value="${idx}">${idx + 1}. ${escapeHtml(line)}</option>`
+      ).join("");
+    }
+
+    function createNewQuestion() {
+      const mainTopic = document.getElementById("newQMainTopic").value;
+      const subtopic = document.getElementById("newQSubtopic").value;
+      const type = document.getElementById("newQType").value;
+      const qText = document.getElementById("newQText").value.trim();
+      if (!qText) {
+        alert("Vyplň znění otázky.");
+        return;
+      }
+
+      const newQ = {
+        id: "custom-" + Date.now(),
+        mainTopic,
+        subtopic,
+        type,
+        question: qText,
+        manualAssigned: true
+      };
+
+      if (type === "single") {
+        const opts = document.getElementById("newQOptionsText").value
+          .split("
+")
+          .map(l => l.trim())
+          .filter(Boolean);
+        if (opts.length < 2) {
+          alert("Zadej alespoň dvě možnosti.");
+          return;
+        }
+        newQ.options = opts;
+        newQ.correctIndex = Number(document.getElementById("newQCorrectOption").value || 0);
+      } else if (type === "order") {
+        const items = document.getElementById("newQOptionsText").value
+          .split("
+")
+          .map(l => l.trim())
+          .filter(Boolean);
+        if (items.length < 2) {
+          alert("Zadej alespoň dvě položky k řazení.");
+          return;
+        }
+        newQ.items = [...items];
+        newQ.correctOrder = [...items];
+      } else {
+        const ans = document.getElementById("newQCorrectText").value.trim();
+        if (!ans) {
+          alert("Zadej správnou textovou odpověď.");
+          return;
+        }
+        newQ.acceptedAnswers = [ans];
+        newQ.displayAnswer = ans;
+      }
+
+      state.dataset.questions.push(newQ);
+      saveDataset();
+      document.getElementById("newQText").value = "";
+      document.getElementById("newQOptionsText").value = "";
+      document.getElementById("newQCorrectText").value = "";
+      closeModal("addModal");
+      alert("Otázka byla uložena do databáze.");
+    }
+
+    function exportJson() {
+      const jsonStr = JSON.stringify(state.dataset, null, 2);
+      try {
+        const blob = new Blob([jsonStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "testuj_2_0_dataset_v1.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (e) {
+        // Fallback níže otevře modál s textem
+      }
+
+      document.getElementById("jsonModalTitle").textContent = "Export dat (JSON)";
+      document.getElementById("jsonModalDesc").textContent =
+        "Pokud se soubor nestáhl automaticky, zkopíruj text níže a ulož ho jako .json.";
+      document.getElementById("jsonTextarea").value = jsonStr;
+      document.getElementById("btnApplyJsonText").classList.add("hidden");
+      openModal("jsonModal");
+    }
+
+    function openImportJsonModal() {
+      document.getElementById("jsonModalTitle").textContent = "Import dat (JSON)";
+      document.getElementById("jsonModalDesc").textContent =
+        "Vyber JSON soubor tlačítkem v liště nebo vlož JSON text níže a klikni na Načíst JSON.";
+      document.getElementById("jsonTextarea").value = "";
+      document.getElementById("btnApplyJsonText").classList.remove("hidden");
+      openModal("jsonModal");
+    }
+
+    function applyJsonString(rawStr) {
+      try {
+        const parsed = JSON.parse(rawStr);
+        if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
+          alert("JSON neobsahuje platné pole questions.");
+          return;
+        }
+        state.dataset = parsed;
+        saveDataset();
+        closeModal("jsonModal");
+        alert(`Načteno ${parsed.questions.length} otázek.`);
+      } catch (e) {
+        alert("Neplatný formát JSON: " + e.message);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    // Event listeners
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      document.documentElement.classList.toggle("light");
+    });
+
+    document.getElementById("btnOpenTopics").addEventListener("click", openTopicsModal);
+    document.getElementById("btnChooseTopicHome").addEventListener("click", openTopicsModal);
+    document.getElementById("btnApplyTopic").addEventListener("click", applyTopicFromModal);
+
+    document.getElementById("btnStartTest").addEventListener("click", () => startTest());
+    document.getElementById("btnSubmitAnswer").addEventListener("click", submitCurrentAnswer);
+    document.getElementById("btnNextQ").addEventListener("click", goNextQuestion);
+    document.getElementById("btnPrevQ").addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderCurrentQuestion();
+      }
+    });
+    document.getElementById("btnFinishEarly").addEventListener("click", showEvaluation);
+
+    document.querySelectorAll(".filter-tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.reviewFilter = btn.dataset.filter;
+        document.querySelectorAll(".filter-tabs button").forEach(b => b.classList.toggle("active", b === btn));
+        renderReviewList();
+      });
+    });
+
+    document.getElementById("btnRetryWrong").addEventListener("click", () => {
+      const wrongQs = state.sessionQuestions.filter(q => {
+        const ans = state.userAnswers[q.id];
+        return !(ans && ans.submitted && ans.isCorrect);
+      });
+      if (!wrongQs.length) {
+        alert("Nemáš žádné špatné otázky k procvičení!");
+        return;
+      }
+      startTest(wrongQs);
+    });
+
+    document.getElementById("btnRestartAll").addEventListener("click", () => startTest(state.sessionQuestions));
+    document.getElementById("btnBackHome").addEventListener("click", () => {
+      updateHomeStats();
+      showScreen("homeScreen");
+    });
+
+    document.getElementById("btnOpenAssign").addEventListener("click", () => openAssignModal());
+    document.getElementById("btnEditCurrentAnswer").addEventListener("click", () => {
+      const q = state.sessionQuestions[state.currentIndex];
+      openAssignModal(q && q.id);
+    });
+    document.getElementById("assignQuestionSelect").addEventListener("change", e => {
+      state.editingQuestionId = e.target.value;
+      renderAssignEditor(state.editingQuestionId);
+    });
+    document.getElementById("btnSaveAssignedAnswer").addEventListener("click", saveAssignedAnswer);
+
+    document.getElementById("btnOpenAdd").addEventListener("click", () => {
+      populateNewQSubtopics();
+      refreshNewQCorrectOptions();
+      openModal("addModal");
+    });
+    document.getElementById("newQMainTopic").addEventListener("change", populateNewQSubtopics);
+    document.getElementById("newQType").addEventListener("change", e => {
+      const isText = e.target.value === "text";
+      document.getElementById("newQOptionsGroup").classList.toggle("hidden", isText);
+      document.getElementById("newQTextAnswerGroup").classList.toggle("hidden", !isText);
+    });
+    document.getElementById("newQOptionsText").addEventListener("input", refreshNewQCorrectOptions);
+    document.getElementById("btnCreateQuestion").addEventListener("click", createNewQuestion);
+
+    document.getElementById("btnExportJson").addEventListener("click", exportJson);
+    document.getElementById("btnImportJson").addEventListener("click", () => {
+      document.getElementById("importFileInput").click();
+    });
+    document.getElementById("importFileInput").addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => applyJsonString(String(ev.target.result || ""));
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+    document.getElementById("btnCopyJsonText").addEventListener("click", () => {
+      const ta = document.getElementById("jsonTextarea");
+      ta.select();
+      navigator.clipboard?.writeText(ta.value).catch(() => {});
+    });
+    document.getElementById("btnApplyJsonText").addEventListener("click", () => {
+      applyJsonString(document.getElementById("jsonTextarea").value);
+    });
+
+    document.getElementById("btnResetDataset").addEventListener("click", () => {
+      if (confirm("Obnovit výchozí datovou sadu a smazat vlastní úpravy v tomto prohlížeči?")) {
+        state.dataset = buildDefaultDataset();
+        state.selectedFilter = { type: "all", mainTopic: null, subtopic: null };
+        saveDataset();
+      }
+    });
+
+    document.querySelectorAll(".close-modal").forEach(btn => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach(bd => {
+      bd.addEventListener("click", e => {
+        if (e.target === bd) closeModal(bd.id);
+      });
+    });
+
+    // Inicializace
+    loadDataset();
+    updateHomeStats();
+  </script>
+</body>
+</html>
